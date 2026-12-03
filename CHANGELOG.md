@@ -9,7 +9,7 @@ All notable changes to P7 are documented here. The format follows
 ### Added
 - Phase 0 foundation scaffold.
 
-## [0.1.0] - TBD
+## [0.1.0] - 2026-12-03
 ### Added
 - Initial repository, master plan, phase/version tracking.
 - Monorepo (npm workspaces), Next.js web shell, FastAPI skeleton.
