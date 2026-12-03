@@ -1,5 +1,6 @@
 .PHONY: install dev web api db-up db-down migrate seed logs test lint typecheck build ingest-osm ingest-wiki index coverage
 
+COMPOSE ?= docker compose
 PBF ?= /data/osm/india-latest.osm.pbf
 QUERY ?= India
 
@@ -16,22 +17,22 @@ api:
 	cd apps/api && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 db-up:
-	docker compose up -d db redis meilisearch
+	$(COMPOSE) up -d db redis meilisearch
 
 db-down:
-	docker compose down
+	$(COMPOSE) down
 
 migrate: db-up
 	@for f in db/migrations/*.sql; do \
 		echo "Applying $$f"; \
-		docker compose exec -T db psql -U $${POSTGRES_USER:-p7} -d $${POSTGRES_DB:-p7} < $$f; \
+		$(COMPOSE) exec -T db psql -U $${POSTGRES_USER:-p7} -d $${POSTGRES_DB:-p7} < $$f; \
 	done
 
 seed: db-up
-	docker compose exec -T db psql -U $${POSTGRES_USER:-p7} -d $${POSTGRES_DB:-p7} < db/seeds/dev.sql
+	$(COMPOSE) exec -T db psql -U $${POSTGRES_USER:-p7} -d $${POSTGRES_DB:-p7} < db/seeds/dev.sql
 
 logs:
-	docker compose logs -f
+	$(COMPOSE) logs -f
 
 test:
 	cd apps/api && pytest
@@ -49,13 +50,13 @@ build:
 	npm run build
 
 ingest-osm:
-	docker compose --profile tools run --rm ingest osm --pbf $(PBF)
+	$(COMPOSE) --profile tools run --rm ingest osm --pbf $(PBF)
 
 ingest-wiki:
-	docker compose --profile tools run --rm ingest wikivoyage --query "$(QUERY)"
+	$(COMPOSE) --profile tools run --rm ingest wikivoyage --query "$(QUERY)"
 
 index:
-	docker compose --profile tools run --rm ingest index
+	$(COMPOSE) --profile tools run --rm ingest index
 
 coverage:
-	docker compose --profile tools run --rm ingest coverage
+	$(COMPOSE) --profile tools run --rm ingest coverage

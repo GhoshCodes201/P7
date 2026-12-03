@@ -47,6 +47,13 @@ python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 Web dev server: `npm run dev` (http://localhost:3000). Checks: `npm run lint`,
 `npm run typecheck`, `npm run build`, and `make test`.
 
+With rootless Podman instead of Docker:
+
+```bash
+systemctl --user start podman.socket
+make db-up COMPOSE="podman compose"
+```
+
 ## Data
 
 Ingest OSM POIs, Wikivoyage pages, and the Meilisearch index:
