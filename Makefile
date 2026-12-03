@@ -1,4 +1,7 @@
-.PHONY: install dev web api db-up db-down logs test lint typecheck build
+.PHONY: install dev web api db-up db-down migrate seed logs test lint typecheck build ingest-osm ingest-wiki index coverage
+
+PBF ?= /data/osm/india-latest.osm.pbf
+QUERY ?= India
 
 install:
 	npm install
@@ -18,18 +21,41 @@ db-up:
 db-down:
 	docker compose down
 
+migrate: db-up
+	@for f in db/migrations/*.sql; do \
+		echo "Applying $$f"; \
+		docker compose exec -T db psql -U $${POSTGRES_USER:-p7} -d $${POSTGRES_DB:-p7} < $$f; \
+	done
+
+seed: db-up
+	docker compose exec -T db psql -U $${POSTGRES_USER:-p7} -d $${POSTGRES_DB:-p7} < db/seeds/dev.sql
+
 logs:
 	docker compose logs -f
 
 test:
 	cd apps/api && pytest
+	cd services/ingest && pytest
 
 lint:
 	npm run lint
 	cd apps/api && ruff check .
+	cd services/ingest && ruff check .
 
 typecheck:
 	npm run typecheck
 
 build:
 	npm run build
+
+ingest-osm:
+	docker compose --profile tools run --rm ingest osm --pbf $(PBF)
+
+ingest-wiki:
+	docker compose --profile tools run --rm ingest wikivoyage --query "$(QUERY)"
+
+index:
+	docker compose --profile tools run --rm ingest index
+
+coverage:
+	docker compose --profile tools run --rm ingest coverage

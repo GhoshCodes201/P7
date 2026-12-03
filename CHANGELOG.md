@@ -7,7 +7,12 @@ All notable changes to P7 are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- Phase 0 foundation scaffold.
+- Phase 1 ingest service: OSM POI extraction, Wikivoyage fetch, Meilisearch indexing,
+  run tracking, and coverage reports.
+- Ingest schema for `osm_pois`, `wiki_pages`, and `ingest_runs`.
+- API endpoints for destinations, search (Meilisearch + Postgres fallback), and geocoding.
+- Optional Photon/Nominatim Compose profile and ingest tool profile.
+- Shared `@p7/types` package and data licensing docs.
 
 ## [0.1.0] - 2026-12-03
 ### Added

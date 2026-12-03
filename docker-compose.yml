@@ -47,6 +47,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       MEILI_URL: http://meilisearch:7700
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev_master_key}
+      PHOTON_URL: http://photon:2322
+      NOMINATIM_URL: http://nominatim:8080
+      USER_AGENT: ${USER_AGENT:-P7/0.1 (+https://github.com/GhoshCodes201/P7)}
       CORS_ORIGINS: http://localhost:3000
     ports:
       - "8000:8000"
@@ -58,6 +61,49 @@ services:
       meilisearch:
         condition: service_started
 
+  ingest:
+    profiles: ["tools"]
+    build:
+      context: ./services/ingest
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-p7}:${POSTGRES_PASSWORD:-p7}@db:5432/${POSTGRES_DB:-p7}
+      MEILI_URL: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-dev_master_key}
+      MEILI_INDEX: ${MEILI_INDEX:-places}
+      USER_AGENT: ${USER_AGENT:-P7/0.1 (+https://github.com/GhoshCodes201/P7)}
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      meilisearch:
+        condition: service_started
+
+  photon:
+    profiles: ["geocoding"]
+    image: rtuszik/photon-docker:latest
+    environment:
+      REGION: ${PHOTON_REGION:-india}
+      UPDATE_STRATEGY: DISABLED
+    ports:
+      - "2322:2322"
+    volumes:
+      - photon_data:/photon/data
+
+  nominatim:
+    profiles: ["geocoding"]
+    image: mediagis/nominatim:4.4
+    environment:
+      PBF_URL: ${NOMINATIM_PBF_URL:-https://download.geofabrik.de/asia/india-latest.osm.pbf}
+      REPLICATION_URL: ${NOMINATIM_REPLICATION_URL:-https://download.geofabrik.de/asia/india-updates/}
+      NOMINATIM_PASSWORD: ${NOMINATIM_PASSWORD:-nominatim}
+    ports:
+      - "8080:8080"
+    volumes:
+      - nominatim_data:/var/lib/postgresql/14/main
+
 volumes:
   db_data:
   meili_data:
+  photon_data:
+  nominatim_data:

@@ -6,7 +6,7 @@ The source of truth is this file plus the matching milestone.
 | Version | Phase | Focus | Status |
 | --- | --- | --- | --- |
 | v0.1.0 | Phase 0 | Foundation: monorepo, design tokens, base map, DB, Docker, CI | Complete |
-| v0.2.0 | Phase 1 | Data & Geo: OSM/HOT/Wikivoyage ingest, Photon+Nominatim, search, POI DB | Planned |
+| v0.2.0 | Phase 1 | Data & Geo: OSM/HOT/Wikivoyage ingest, Photon+Nominatim, search, POI DB | In progress |
 | v0.3.0 | Phase 2 | Explore, destination guides, interactive map + GPS | Planned |
 | v0.4.0 | Phase 3 | Smart trip planner (OR-Tools/OSRM/Valhalla) + budget calculator | Planned |
 | v0.5.0 | Phase 4 | RAG assistant: ingestion, embeddings, LlamaIndex, citations | Planned |
@@ -25,6 +25,16 @@ The source of truth is this file plus the matching milestone.
 - [x] Base MapLibre map (OpenFreeMap)
 - [x] CI pipeline
 - [x] Docs: README, ROADMAP, CONTRIBUTING, env example
+
+## Phase 1 — Data & Geo (v0.2.0)
+- [x] Ingest service scaffold (CLI, settings, run tracking, Docker)
+- [x] OSM/HOT POI extract + normalization + PostGIS upsert
+- [x] Wikivoyage/Wikipedia content ingest with attribution metadata
+- [x] Meilisearch indexing + search API with Postgres fallback
+- [x] Photon + Nominatim geocoding (optional Compose profile)
+- [x] Destinations API + shared TypeScript types
+- [x] Data licensing and coverage docs
+- [ ] Run the full India ingest and publish coverage numbers
 
 ## Conventions
 - Branch per issue: `phase-0/<short-slug>`.

@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     meili_url: str = "http://localhost:7700"
     meili_master_key: str = "dev_master_key"
+    meili_index: str = "places"
+    photon_url: str = "http://localhost:2322"
+    nominatim_url: str = "http://localhost:8080"
+    user_agent: str = "P7/0.1 (+https://github.com/GhoshCodes201/P7)"
     cors_origins: str = "http://localhost:3000"
 
     @property
