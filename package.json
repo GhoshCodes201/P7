@@ -1,0 +1,21 @@
+{
+  "name": "p7",
+  "version": "0.1.0",
+  "private": true,
+  "description": "P7 — open-source interactive India travel platform",
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @p7/web",
+    "build": "npm run build --workspace @p7/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}

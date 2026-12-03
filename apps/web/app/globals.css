@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "../../../packages/ui/src/tokens.css";
+@source "../../../packages/ui/src";
+
+@theme inline {
+  --color-canvas: var(--p7-bg);
+  --color-surface: var(--p7-surface);
+  --color-raised: var(--p7-raised);
+  --color-hairline: var(--p7-hairline);
+  --color-ink: var(--p7-text);
+  --color-secondary: var(--p7-secondary);
+  --color-muted: var(--p7-muted);
+  --color-accent: var(--p7-accent);
+  --color-accent-contrast: var(--p7-accent-contrast);
+  --color-positive: var(--p7-positive);
+  --color-negative: var(--p7-negative);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono:
+    ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  background-color: var(--p7-bg);
+  color: var(--p7-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Map fills its framed container */
+.maplibregl-map {
+  border-radius: inherit;
+}
+
+.maplibregl-ctrl-group {
+  border: 1px solid var(--p7-hairline) !important;
+  box-shadow: none !important;
+  background: var(--p7-surface) !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--p7-hairline) !important;
+}

@@ -1,0 +1,60 @@
+/*
+ * P7 design tokens — derived from unslop (references/tokens.md), CC BY 4.0.
+ * World: maps + window light. Ink neutral ramp, one clear accent.
+ * Keep credit to unslop by Damir Sokolovsky (https://github.com/heydamir/unslop).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Light — ink ramp */
+  --p7-bg: #f5f7fa;
+  --p7-surface: #ffffff;
+  --p7-raised: #eceff4;
+  --p7-hairline: rgba(17, 24, 39, 0.1);
+  --p7-text: #111827;
+  --p7-secondary: #4b5565;
+  --p7-muted: #6b7487;
+
+  /* Accent — clear sky/cobalt, not purple */
+  --p7-accent: #1f6feb;
+  --p7-accent-contrast: #ffffff;
+
+  /* Semantic */
+  --p7-positive: #16a34a;
+  --p7-negative: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --p7-bg: #0b0d14;
+    --p7-surface: #11141c;
+    --p7-raised: #1a1e28;
+    --p7-hairline: rgba(238, 240, 245, 0.1);
+    --p7-text: #eef0f5;
+    --p7-secondary: #a3a9b8;
+    --p7-muted: #7a8296;
+
+    --p7-accent: #58a6ff;
+    --p7-accent-contrast: #07101f;
+
+    --p7-positive: #4cc38a;
+    --p7-negative: #e5484d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --p7-bg: #0b0d14;
+  --p7-surface: #11141c;
+  --p7-raised: #1a1e28;
+  --p7-hairline: rgba(238, 240, 245, 0.1);
+  --p7-text: #eef0f5;
+  --p7-secondary: #a3a9b8;
+  --p7-muted: #7a8296;
+
+  --p7-accent: #58a6ff;
+  --p7-accent-contrast: #07101f;
+
+  --p7-positive: #4cc38a;
+  --p7-negative: #e5484d;
+}
