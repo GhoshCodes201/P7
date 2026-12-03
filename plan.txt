@@ -1,0 +1,167 @@
+P7 — India Travel Platform: Master Plan
+=======================================
+
+0. Locked decisions
+-------------------
+- Stack: Next.js 15 + FastAPI + PostgreSQL/PostGIS/pgvector.
+- Maps: MapLibre + OSM; OpenFreeMap for MVP, self-host later.
+- ML: RAG + embeddings + LLM (no from-scratch training).
+- MVP: India-wide, shallow depth, all 5 core features.
+- Frontend design: unslop as design layer + review gate (not UI base);
+  world = "maps + window light".
+- Open-source-first, permissive core; AGPL tools isolated.
+- Deployment: deferred.
+
+1. Vision & scope
+-----------------
+Best, most interactive India travel site — down to the smallest town.
+Features: Explore India, Smart trip planner, Budget calculator,
+Detailed destination guide, Interactive India map with GPS, plus a RAG
+travel assistant with citations.
+
+MVP excludes: bookings/payments, social, native apps, monetization, deployment.
+
+2. Frontend & design (unslop)
+-----------------------------
+Base: Next.js 15 (App Router, TS), Tailwind, shadcn/ui, MapLibre GL JS,
+TanStack Query, Serwist PWA.
+
+unslop integration:
+- Vendor skill at .agents/skills/unslop/ (CC BY 4.0 — credit Damir
+  Sokolovsky + repo link in README/About).
+- Direction in design/DESIGN.md (5 lines: product, character, world,
+  moments, signature).
+- Encode tokens into packages/ui: 4px spacing; ink neutral ramp; one cool
+  accent (~2%); Geist/Inter + JetBrains Mono; radius 8-10/12-16; lucide
+  16/18 stroke 1.5; single easing cubic-bezier(0.22,1,0.36,1).
+- Per-screen gate: build -> audit (signs.md) -> 9 passes (spacing, color,
+  icons, copy, type, layout, details, visuals, motion) -> screenshot
+  compare -> log in design/screens/.
+- Hero moment = interactive India map; chrome stays quiet.
+
+3. Open-source stack
+--------------------
+Frontend/maps: MapLibre GL JS (BSD-3), OpenFreeMap (MIT/ODbL),
+Protomaps + PMTiles (BSD-3/ODbL), Martin (Apache/MIT), Planetiler
+(Apache-2.0)/tilemaker (FTWPL), shadcn/ui + Tailwind (MIT), Serwist + idb
+(MIT), Organic Maps/CoMaps (Apache-2.0) for GPX hand-off.
+
+Geo core: Nominatim (GPL-3), Photon (Apache-2.0), Valhalla (MIT),
+OSRM (BSD-2), openrouteservice/GraphHopper, Transitous/MOTIS or
+OpenTripPlanner (AGPL/Apache), OR-Tools (Apache-2.0) + VROOM (BSD).
+
+Search/content/data: Meilisearch (MIT CE), Wikivoyage listings
+(CC-BY-SA), Wikimedia OSM x Wikidata x Wikipedia x Wikivoyage parquet
+(ODbL/CC-BY-SA/CC0), HOT India POI (ODbL), data.gov.in PMGSY +
+Ministry of Tourism (GODL), Wikimedia Commons images.
+
+Ingestion/RAG/ML: Trafilatura (Apache-2.0), Crawl4AI (Apache-2.0),
+Scrapy (BSD-3), LlamaIndex (MIT), pgvector (PostgreSQL) or Qdrant
+(Apache-2.0), BGE-M3 + BGE-reranker-v2-m3 (MIT), Ollama (MIT) / vLLM
+(Apache-2.0), Open-Meteo (AGPL/CC-BY data), Frankfurter (MIT).
+
+Backend/infra: FastAPI (MIT), SQLAlchemy + GeoAlchemy2, Alembic,
+Pydantic, Redis + ARQ, Caddy/Traefik, Docker Compose, OpenTelemetry +
+Grafana/Prometheus.
+
+4. Architecture
+---------------
+Browser (Next.js + MapLibre + PWA)
+   | HTTPS
+Caddy/Traefik
+   +- apps/web (Next.js)
+   +- apps/api (FastAPI) -- Postgres+PostGIS+pgvector, Redis/ARQ
+   +- Meilisearch        +- Photon + Nominatim
+   +- Valhalla + OSRM    +- Transitous / MOTIS
+   +- Martin / PMTiles   +- Open-Meteo
+   +- Ollama/vLLM + LlamaIndex (RAG)
+        ^ ingestion: Trafilatura/Crawl4AI/Scrapy -> normalize -> embed -> store
+
+Modular monolith first; each external service already separable for
+later scale-out.
+
+5. India data pipeline
+----------------------
+1. OSM India extract -> PostGIS + Planetiler -> India PMTiles.
+2. HOT India POI + PMGSY rural facilities -> POI enrichment (smallest towns).
+3. Wikivoyage listings + Wikimedia linked parquet -> guides, photos,
+   multilingual names.
+4. data.gov.in / Ministry of Tourism -> stats, pincodes, context.
+5. Approved blogs (robots-respecting) via Trafilatura/Crawl4AI -> RAG
+   with source URLs.
+6. Reddit only with written approval; no scraping, no model training.
+
+6. RAG / ML
+-----------
+- Embeddings (BGE-M3, multilingual) -> pgvector; hybrid vector + full-text (RRF).
+- LLM (Ollama dev / vLLM prod, Qwen/Llama/Gemma, swappable) with
+  retrieve-then-generate.
+- Strict JSON itineraries; citations required; "verify" labels for
+  prices/hours; say "don't know" when ungrounded.
+- Cache common answers; per-request token budget.
+- Planner = OR-Tools/VROOM + OSRM/Valhalla matrix, LLM only for
+  narrative/personalization.
+
+7. Feature -> stack mapping
+---------------------------
+- Explore India -> Meilisearch + Photon + HOT/Wikivoyage + Wikidata.
+- Smart planner -> OR-Tools/VROOM + OSRM/Valhalla + Transitous.
+- Budget -> Frankfurter + cost model, cited.
+- Destination guide -> Wikivoyage/Wikipedia/Commons + approved blogs.
+- Map + GPS -> MapLibre + OpenFreeMap/PMTiles + Geolocation + PostGIS KNN + SSE.
+- Small towns -> OSM + PMGSY + Wikivoyage + contributions + offline PMTiles/CoMaps.
+
+8. Licensing
+------------
+- Our code: MIT/Apache-2.0. AGPL (TREK, Open-Meteo, Firecrawl, Transitous)
+  as separate services only. GPL (Nominatim, ORS) as services.
+- Data: OSM ODbL, Wikimedia CC-BY-SA, GODL attribution.
+- unslop CC BY 4.0 credit required.
+- Reddit: approval-only; no scraping/training.
+
+9. Roadmap
+----------
+Phase 0: Monorepo, Docker, PostGIS schema; vendor unslop + DESIGN.md +
+  packages/ui tokens; base MapLibre map; Meilisearch. (1-2 wk)
+Phase 1: OSM/HOT/Wikivoyage ingest; Photon+Nominatim; POI search;
+  small-town coverage. (2-3 wk)
+Phase 2: Explore + Guide + Map screens (unslop-reviewed). (2-3 wk)
+Phase 3: Valhalla/OSRM + OR-Tools planner + Frankfurter budget
+  (unslop-reviewed). (2-3 wk)
+Phase 4: Ingestion + LlamaIndex RAG + Ollama/vLLM; chat UI. (2 wk)
+Phase 5: Open-Meteo/Transitous real-time + PWA/offline + CoMaps
+  hand-off. (1-2 wk)
+Phase 6: Hardening, observability, self-host tiles/routing. (2 wk)
+
+10. Repo structure
+------------------
+P7/
+  apps/web/            # Next.js
+  apps/api/            # FastAPI
+  packages/ui/         # tokens + shadcn primitives
+  packages/types/
+  services/ingest/     # Trafilatura/Crawl4AI/Scrapy workers
+  services/ml/         # LlamaIndex RAG + OR-Tools planner
+  design/              # DESIGN.md + screens/*.md
+  .agents/skills/unslop/
+  db/migrations/
+  infra/
+  plan.txt
+
+11. Risks
+---------
+- Data legality/cost (Reddit, scraping) — biggest risk; official/public
+  sources first.
+- India real-time transit has no reliable free API — graceful degradation
+  + verify labels.
+- Small-town coverage depends on OSM/PMGSY/contributions.
+- LLM accuracy/cost — RAG + citations + caching.
+- Self-hosting geocoding/tiles is heavy — start public, self-host
+  India-only later.
+
+12. Open decisions
+------------------
+1. User accounts in MVP or anonymous-first?
+2. English-only MVP or Hindi/regional at launch (BGE-M3 ready)?
+3. Approved paid API budget or strictly free/open sources?
+4. Fork TREK (fast, AGPL) vs own permissive build (recommended).
