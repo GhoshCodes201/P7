@@ -1,4 +1,13 @@
-from ingest.osm import classify, normalize_feature, parse_osm_identity
+import json
+
+from ingest.osm import (
+    classify,
+    iter_places,
+    normalize_feature,
+    normalize_place,
+    parse_osm_identity,
+    slugify,
+)
 
 
 def make_feature(properties: dict, coordinates: tuple[float, float] = (77.2, 28.6)) -> dict:
@@ -64,3 +73,48 @@ def test_normalize_skips_non_point() -> None:
     feature = make_feature({"@type": "w", "@id": 1, "name": "X", "tourism": "attraction"})
     feature["geometry"] = {"type": "LineString", "coordinates": [[77.0, 28.0], [77.1, 28.1]]}
     assert normalize_feature(feature) is None
+
+
+def test_slugify() -> None:
+    assert slugify("New Delhi") == "new-delhi"
+    assert slugify("Café Colony") == "cafe-colony"
+    assert slugify("!!!") == "place"
+
+
+def test_normalize_place() -> None:
+    place = normalize_place(
+        make_feature(
+            {
+                "@type": "n",
+                "@id": "100",
+                "name": "गोवा",
+                "name:en": "Goa",
+                "place": "city",
+                "is_in:state": "Goa",
+            }
+        )
+    )
+    assert place is not None
+    assert place.name == "Goa"
+    assert place.slug == "goa"
+    assert place.kind == "city"
+    assert place.state == "Goa"
+    assert (place.lat, place.lon) == (28.6, 77.2)
+
+
+def test_normalize_place_skips_non_places() -> None:
+    suburb = make_feature({"@type": "n", "@id": 1, "name": "X", "place": "suburb"})
+    unnamed = make_feature({"@type": "n", "@id": 1, "place": "town"})
+    assert normalize_place(suburb) is None
+    assert normalize_place(unnamed) is None
+
+
+def test_iter_places_reads_geojsonseq(tmp_path) -> None:
+    path = tmp_path / "features.geojsonseq"
+    feature = make_feature({"@type": "n", "@id": "7", "name": "Hampi", "place": "village"})
+    path.write_text("\x1e" + json.dumps(feature) + "\n", encoding="utf-8")
+
+    places = list(iter_places(path))
+    assert len(places) == 1
+    assert places[0].name == "Hampi"
+    assert places[0].kind == "village"

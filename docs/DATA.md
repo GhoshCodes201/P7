@@ -35,6 +35,10 @@ isolated services and are never linked into P7's permissively licensed core.
 ## Ingest runs
 
 Every pipeline writes to `ingest_runs` with status, timestamps, stats, and error.
+OSM place nodes (`city/town/village/hamlet`) populate `destinations`; attractions,
+food, stays, and other points populate `osm_pois`. Wikivoyage pages are linked to
+destinations by title when possible.
+
 Check coverage and recent runs with:
 
 ```bash

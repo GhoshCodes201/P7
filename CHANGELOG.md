@@ -9,6 +9,9 @@ All notable changes to P7 are documented here. The format follows
 ### Added
 - Phase 1 ingest service: OSM POI extraction, Wikivoyage fetch, Meilisearch indexing,
   run tracking, and coverage reports.
+- OSM place-node ingestion into `destinations` with slugging and seed merging.
+- Wikivoyage-to-destination linking and a `link` ingest command.
+- Streaming GeoJSONSeq export for large OSM extracts.
 - Ingest schema for `osm_pois`, `wiki_pages`, and `ingest_runs`.
 - API endpoints for destinations, search (Meilisearch + Postgres fallback), and geocoding.
 - Optional Photon/Nominatim Compose profile and ingest tool profile.
