@@ -27,6 +27,11 @@ def test_parse_osm_identity_slash_format() -> None:
     assert parse_osm_identity({"id": "relation/789"}) == ("r", 789)
 
 
+def test_parse_osm_identity_prefixed_format() -> None:
+    assert parse_osm_identity({"id": "n123"}) == ("n", 123)
+    assert parse_osm_identity({"id": "w456"}) == ("w", 456)
+
+
 def test_parse_osm_identity_rejects_unknown() -> None:
     assert parse_osm_identity({"@type": "x", "@id": 1}) is None
     assert parse_osm_identity({"@id": 1}) is None
@@ -59,6 +64,15 @@ def test_normalize_feature() -> None:
     assert poi.kind == "attraction"
     assert (poi.lat, poi.lon) == (28.6, 77.2)
     assert poi.tags["tourism"] == "attraction"
+
+
+def test_normalize_feature_uses_top_level_id() -> None:
+    feature = make_feature({"name": "Paro", "place": "city"})
+    feature["id"] = "n247439158"
+
+    place = normalize_place(feature)
+    assert place is not None
+    assert (place.osm_type, place.osm_id) == ("n", 247439158)
 
 
 def test_normalize_skips_unnamed_or_unknown() -> None:

@@ -9,7 +9,7 @@ DB_SEARCH = text(
     """
     SELECT
         'destination' AS source,
-        'dest:' || d.id AS id,
+        'dest_' || d.id AS id,
         d.name AS title,
         d.kind AS kind,
         d.state AS subtitle,
@@ -21,7 +21,7 @@ DB_SEARCH = text(
     UNION ALL
     SELECT
         'osm',
-        'osm:' || p.osm_type || p.osm_id,
+        'osm_' || p.osm_type || p.osm_id,
         p.name,
         p.kind,
         NULL,
@@ -33,7 +33,7 @@ DB_SEARCH = text(
     UNION ALL
     SELECT
         w.source,
-        'wiki:' || w.id,
+        'wiki_' || w.id,
         w.title,
         'guide',
         w.lang,

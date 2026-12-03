@@ -148,8 +148,11 @@ def parse_osm_identity(props: dict[str, Any]) -> tuple[str, int] | None:
 
     if raw_type is None or raw_id is None:
         raw = props.get("id")
-        if isinstance(raw, str) and "/" in raw:
-            raw_type, raw_id = raw.split("/", 1)
+        if isinstance(raw, str):
+            if "/" in raw:
+                raw_type, raw_id = raw.split("/", 1)
+            elif len(raw) > 1 and raw[0] in "nwr" and raw[1:].isdigit():
+                raw_type, raw_id = raw[0], raw[1:]
 
     if raw_type is None or raw_id is None:
         return None
@@ -209,6 +212,17 @@ def _point(feature: dict[str, Any]) -> tuple[float, float] | None:
     return float(coordinates[1]), float(coordinates[0])
 
 
+def _identity_for(feature: dict[str, Any], props: dict[str, Any]) -> tuple[str, int] | None:
+    identity = parse_osm_identity(props)
+    if identity is not None:
+        return identity
+
+    feature_id = feature.get("id")
+    if feature_id is None:
+        return None
+    return parse_osm_identity({"id": feature_id})
+
+
 def normalize_feature(feature: dict[str, Any]) -> OsmPoi | None:
     point = _point(feature)
     if point is None:
@@ -216,7 +230,7 @@ def normalize_feature(feature: dict[str, Any]) -> OsmPoi | None:
     lat, lon = point
 
     props = feature.get("properties") or {}
-    identity = parse_osm_identity(props)
+    identity = _identity_for(feature, props)
     if identity is None:
         return None
 
@@ -253,7 +267,7 @@ def normalize_place(feature: dict[str, Any]) -> OsmPlace | None:
     lat, lon = point
 
     props = feature.get("properties") or {}
-    identity = parse_osm_identity(props)
+    identity = _identity_for(feature, props)
     if identity is None:
         return None
 

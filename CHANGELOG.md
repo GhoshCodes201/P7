@@ -17,6 +17,11 @@ All notable changes to P7 are documented here. The format follows
 - Optional Photon/Nominatim Compose profile and ingest tool profile.
 - Shared `@p7/types` package and data licensing docs.
 
+### Fixed
+- Read top-level OSM GeoJSON feature IDs produced by `osmium export`.
+- Use Meilisearch-safe document IDs and idempotent index creation.
+- Support rootless Podman via `COMPOSE="podman compose"` and SELinux volume labels.
+
 ## [0.1.0] - 2026-12-03
 ### Added
 - Initial repository, master plan, phase/version tracking.

@@ -11,7 +11,7 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro,z
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-p7} -d ${POSTGRES_DB:-p7}"]
       interval: 5s
@@ -72,7 +72,7 @@ services:
       MEILI_INDEX: ${MEILI_INDEX:-places}
       USER_AGENT: ${USER_AGENT:-P7/0.1 (+https://github.com/GhoshCodes201/P7)}
     volumes:
-      - ./data:/data
+      - ./data:/data:z
     depends_on:
       db:
         condition: service_healthy
