@@ -352,6 +352,7 @@ def extract_features(pbf_path: Path, workdir: Path) -> Path:
             "-f",
             "geojsonseq",
             "--add-unique-id=type_id",
+            "--geometry-types=point",
             "-o",
             str(geojson),
             "--overwrite",

@@ -20,6 +20,7 @@ All notable changes to P7 are documented here. The format follows
 ### Fixed
 - Read top-level OSM GeoJSON feature IDs produced by `osmium export`.
 - Use Meilisearch-safe document IDs and idempotent index creation.
+- Export only OSM point features to keep the India ingest memory-efficient.
 - Support rootless Podman via `COMPOSE="podman compose"` and SELinux volume labels.
 
 ## [0.1.0] - 2026-12-03

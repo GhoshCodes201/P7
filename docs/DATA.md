@@ -43,11 +43,13 @@ Check coverage and recent runs with:
 
 ```bash
 docker compose --profile tools run --rm ingest coverage
+# rootless Podman: add COMPOSE="podman compose" to the make targets, or replace
+# `docker compose` with `podman compose` above.
 ```
 
-Coverage reports counts for destinations, OSM POIs, wiki pages, POI kinds, states,
-and the last ten runs. Publish the summary in release notes once the India ingest
-has completed.
+Coverage reports counts for destinations, OSM POIs, wiki pages, linked pages,
+destination kinds, POI kinds, states, and the last ten runs. Publish the summary
+in release notes once the India ingest has completed.
 
 ## Reproducing the data
 
@@ -57,7 +59,10 @@ curl -L -o data/osm/india-latest.osm.pbf \
   https://download.geofabrik.de/asia/india-latest.osm.pbf
 
 docker compose --profile tools run --rm ingest osm --pbf /data/osm/india-latest.osm.pbf
-docker compose --profile tools run --rm ingest wikivoyage --query "India" --limit 100
+for q in India Rajasthan Kerala "Himachal Pradesh" "Tamil Nadu" Karnataka; do
+  docker compose --profile tools run --rm ingest wikivoyage --query "$q" --limit 25
+done
+docker compose --profile tools run --rm ingest link
 docker compose --profile tools run --rm ingest index
 docker compose --profile tools run --rm ingest coverage
 ```
