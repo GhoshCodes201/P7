@@ -1,6 +1,8 @@
 # P7 — India Travel Platform
 
-An open-source, interactive travel platform for India — from major cities down to the smallest towns.
+[![CI](https://github.com/GhoshCodes201/P7/actions/workflows/ci.yml/badge.svg)](https://github.com/GhoshCodes201/P7/actions/workflows/ci.yml)
+
+An interactive travel-platform project for India — from major cities down to the smallest towns.
 
 **Planned features**
 - Explore India
@@ -10,11 +12,19 @@ An open-source, interactive travel platform for India — from major cities down
 - Interactive India map with real-time GPS
 - RAG travel assistant with citations
 
-**Planned stack:** Next.js 15 + FastAPI + PostgreSQL/PostGIS/pgvector, MapLibre + OpenStreetMap, open-source-first (see [`plan.txt`](./plan.txt)).
+**Planned stack:** Next.js 15 + FastAPI + PostgreSQL/PostGIS/pgvector, MapLibre + OpenStreetMap (see [`plan.txt`](./plan.txt)).
 
-**Status:** Phase 0 foundation complete. The full master plan lives in [`plan.txt`](./plan.txt).
+**Status:** Early development. The foundation and initial ingestion/search components are in place; full India data coverage and publication remain in progress. See [`ROADMAP.md`](./ROADMAP.md) for tracked work.
 
-## Structure
+**License:** This repository currently has no `LICENSE` file. Reuse and redistribution permissions have not been specified.
+
+## Current web prototype
+
+![P7's current landing-page prototype running locally](docs/screenshots/p7-homepage.png)
+
+The image shows the current frontend prototype only. P7 is early development; the planned itinerary, budget, GPS, and full-coverage features are not represented as completed functionality.
+
+## Repository structure
 
 ```
 apps/web       Next.js 15 web app (App Router, Tailwind v4)
