@@ -1,0 +1,62 @@
+{
+  "model_version": "20261218T051949Z",
+  "rows": 787,
+  "targets": {
+    "landscape": {
+      "labeled": 526,
+      "classes": {
+        "island": 74,
+        "hill": 275,
+        "coastal": 60,
+        "plain": 48,
+        "desert": 18,
+        "plateau": 51
+      },
+      "trained": true,
+      "method": "random_forest",
+      "accuracy": 0.6415,
+      "macro_f1": 0.5114
+    },
+    "best_month": {
+      "labeled": 121,
+      "classes": {
+        "monsoon": 85,
+        "all year": 6,
+        "summer": 12,
+        "winter": 18
+      },
+      "trained": true,
+      "method": "random_forest",
+      "accuracy": 0.72,
+      "macro_f1": 0.3073
+    },
+    "crowd_level": {
+      "labeled": 68,
+      "classes": {
+        "moderate": 46,
+        "high": 15,
+        "low": 7
+      },
+      "trained": true,
+      "method": "random_forest",
+      "accuracy": 0.7143,
+      "macro_f1": 0.4061
+    },
+    "budget_band": {
+      "labeled": 67,
+      "classes": {
+        "moderate": 44,
+        "low": 19,
+        "high": 4
+      },
+      "trained": true,
+      "method": "random_forest",
+      "accuracy": 0.6429,
+      "macro_f1": 0.4123
+    }
+  },
+  "similar_counts": {
+    "with_similar": 787,
+    "total": 787
+  }
+}

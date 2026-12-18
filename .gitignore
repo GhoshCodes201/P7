@@ -29,6 +29,7 @@ venv/
 *.mbtiles
 /data/*
 !/data/india_districts.json
+!/data/models/
 !/data/models/district_model_metrics.json
 /data/models/*.joblib
 *.sqlite
