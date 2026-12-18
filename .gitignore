@@ -27,7 +27,10 @@ venv/
 *.osm.pbf
 *.pmtiles
 *.mbtiles
-data/
+/data/*
+!/data/india_districts.json
+!/data/models/district_model_metrics.json
+/data/models/*.joblib
 *.sqlite
 *.sqlite3
 

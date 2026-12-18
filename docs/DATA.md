@@ -9,6 +9,8 @@ sources that prohibit it, and we never train models on unlicensed content.
 | Source | License | Used for | Attribution |
 | --- | --- | --- | --- |
 | OpenStreetMap / HOT | ODbL 1.0 | POIs, places, map geometry | "© OpenStreetMap contributors" + ODbL link |
+| Vardhan Maps / OSM | ODbL 1.0 (data); MIT (code) | 787 district boundaries | "© OpenStreetMap contributors"; vardhan-maps notice; best-effort depiction, not official |
+| Wikidata | CC0 | Population/area/density facts | Wikidata/ Wikimedia link |
 | Wikivoyage | CC BY-SA 4.0 | Destination guides, summaries | Page link + revision + CC BY-SA notice |
 | Wikipedia | CC BY-SA 4.0 | Destination context | Page link + revision + CC BY-SA notice |
 | Wikimedia Commons | CC BY-SA / per-file | Images (later phases) | File page + author + license |
@@ -31,6 +33,25 @@ isolated services and are never linked into P7's permissively licensed core.
   `429`/`5xx`. Geocoding uses local Photon first, then local Nominatim.
 - **Reddit is approval-only.** No scraping, no bulk export, no model training.
 - **No secrets or personal data** in fixtures, logs, or coverage reports.
+
+## District coverage and model
+
+The India district ingest is complete for the current manifest:
+
+- 787/787 districts with a Wikipedia profile and body.
+- 714/787 with Wikidata population/area/density facts.
+- 787/787 with model predictions, confidences, similar districts, and a model version.
+- One manual title alias (`Sharavasti` → `Shravasti`) was required; the rest resolved through exact titles/search.
+
+The model is TF-IDF (1–2 grams) + random forest per target, with labels derived by keyword rules from the Wikipedia text. Current metrics are in `data/models/district_model_metrics.json` (accuracy 0.64–0.72; macro F1 lower due to imbalanced labels). This is a pilot, not a production accuracy claim. Re-run with:
+
+```bash
+cd services/ingest
+.venv/bin/python -m ingest.districts --metadata /path/to/india_districts.json --skip-existing
+.venv/bin/python -m ingest.train_districts
+```
+
+The model weights (`data/models/*.joblib`) are git-ignored and regenerate from the text; the metrics JSON is tracked. Wikipedia text is CC BY-SA 4.0 and Wikidata is CC0; keep attribution when redistributing. Boundaries are ODbL and a best-effort depiction, not official.
 
 ## Ingest runs
 

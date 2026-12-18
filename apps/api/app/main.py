@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import destinations, geocode, guides, search
+from app.routers import destinations, districts, geocode, guides, search
 
 
 def create_app() -> FastAPI:
@@ -17,6 +17,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(destinations.router)
+    app.include_router(districts.router)
     app.include_router(guides.router)
     app.include_router(search.router)
     app.include_router(geocode.router)
