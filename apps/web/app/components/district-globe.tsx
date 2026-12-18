@@ -369,6 +369,49 @@ export function DistrictGlobe() {
         )}
       </div>
 
+      <aside className="absolute bottom-4 left-4 top-24 z-20 flex w-80 flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/70 p-4 backdrop-blur-md">
+        <div className="flex items-center justify-between">
+          <p className="text-xs uppercase tracking-[0.18em] text-slate-400">
+            Districts
+          </p>
+          <span className="font-mono text-xs text-slate-500">
+            {visibleDistricts.length}/{districts.length}
+          </span>
+        </div>
+        <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+          {visibleDistricts.length === 0 ? (
+            <p className="text-sm text-slate-500">No districts match.</p>
+          ) : (
+            <ul className="space-y-0.5">
+              {visibleDistricts.slice(0, 300).map((district) => (
+                <li key={district.slug}>
+                  <button
+                    className={`flex w-full flex-col rounded-lg px-2 py-1.5 text-left hover:bg-white/10 ${
+                      selectedSlug === district.slug ? "bg-white/10" : ""
+                    }`}
+                    onClick={() => setSelectedSlug(district.slug)}
+                  >
+                    <span className="text-sm font-medium">{district.name}</span>
+                    <span className="text-xs text-slate-500">
+                      {district.state ?? "India"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="mt-3 border-t border-white/10 pt-3 text-[11px] leading-relaxed text-slate-500">
+          <p>
+            Model {selected?.model_version ?? "20261218T051949Z"} · pilot
+            keyword labels
+          </p>
+          <p className="mt-1">
+            Boundaries: best-effort depiction · © OpenStreetMap contributors
+          </p>
+        </div>
+      </aside>
+
       <div className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_50%_45%,transparent_45%,rgba(2,6,23,0.72)_100%)]" />
 
       <header className="absolute left-4 right-4 top-4 z-20 flex flex-wrap items-start justify-between gap-3">
