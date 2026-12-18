@@ -29,7 +29,9 @@ The source of truth is this file plus the matching milestone.
 ## Phase 1 — Data & Geo (v0.2.0)
 - [x] Ingest service scaffold (CLI, settings, run tracking, Docker)
 - [x] OSM/HOT POI extract + normalization + PostGIS upsert
+- [x] OSM place-node ingestion into `destinations` (city/town/village/hamlet)
 - [x] Wikivoyage/Wikipedia content ingest with attribution metadata
+- [x] Wikivoyage-to-destination linking
 - [x] Meilisearch indexing + search API with Postgres fallback
 - [x] Photon + Nominatim geocoding (optional Compose profile)
 - [x] Destinations API + shared TypeScript types

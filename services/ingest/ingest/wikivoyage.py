@@ -110,6 +110,24 @@ async def load_pages(session: AsyncSession, pages: list[dict[str, Any]]) -> int:
     return len(pages)
 
 
+async def link_pages(session: AsyncSession, lang: str = "en") -> int:
+    result = await session.execute(
+        text(
+            """
+            UPDATE wiki_pages AS w
+            SET destination_id = d.id
+            FROM destinations AS d
+            WHERE w.destination_id IS NULL
+              AND w.lang = :lang
+              AND lower(w.title) = lower(d.name)
+            """
+        ),
+        {"lang": lang},
+    )
+    await session.commit()
+    return result.rowcount or 0
+
+
 async def ingest_wikivoyage(
     session: AsyncSession, query: str, limit: int, lang: str = "en"
 ) -> int:

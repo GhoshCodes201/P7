@@ -20,6 +20,8 @@ class Destination(Base):
     kind: Mapped[str] = mapped_column(Text, default="place")
     state: Mapped[str | None] = mapped_column(Text, nullable=True)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    osm_type: Mapped[str | None] = mapped_column(Text, nullable=True)
+    osm_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     location: Mapped[Any | None] = mapped_column(
         Geography(geometry_type="POINT", srid=4326), nullable=True
     )

@@ -9,7 +9,7 @@ from ingest.config import Settings
 
 DOCUMENTS_SQL = """
 SELECT
-    'dest:' || d.id AS id,
+    'dest_' || d.id AS id,
     d.name AS title,
     COALESCE(d.summary, '') AS description,
     d.kind AS kind,
@@ -21,7 +21,7 @@ SELECT
 FROM destinations d
 UNION ALL
 SELECT
-    'osm:' || p.osm_type || p.osm_id,
+    'osm_' || p.osm_type || p.osm_id,
     p.name,
     '',
     p.kind,
@@ -33,7 +33,7 @@ SELECT
 FROM osm_pois p
 UNION ALL
 SELECT
-    'wiki:' || w.id,
+    'wiki_' || w.id,
     w.title,
     COALESCE(w.summary, ''),
     'guide',
@@ -83,11 +83,15 @@ async def wait_for_task(client: httpx.AsyncClient, task_uid: int) -> None:
 
 
 async def ensure_index(client: httpx.AsyncClient, index: str) -> None:
-    response = await client.post("/indexes", json={"uid": index, "primaryKey": "id"})
-    if response.status_code == 202:
-        await wait_for_task(client, response.json()["taskUid"])
-    elif response.status_code != 409:
-        response.raise_for_status()
+    existing = await client.get(f"/indexes/{index}")
+    if existing.status_code == 404:
+        response = await client.post("/indexes", json={"uid": index, "primaryKey": "id"})
+        if response.status_code == 202:
+            await wait_for_task(client, response.json()["taskUid"])
+        else:
+            response.raise_for_status()
+    else:
+        existing.raise_for_status()
 
     response = await client.patch(f"/indexes/{index}/settings", json=SETTINGS)
     if response.status_code == 202:

@@ -13,7 +13,7 @@ def test_search_uses_service(monkeypatch) -> None:
             provider="postgres",
             hits=[
                 SearchHit(
-                    id="dest:1",
+                    id="dest_1",
                     title="Delhi",
                     kind="city",
                     source="destination",
