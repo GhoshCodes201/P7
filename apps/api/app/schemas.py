@@ -25,6 +25,11 @@ class DestinationDetail(DestinationOut):
     guides: list[GuideOut] = Field(default_factory=list)
 
 
+class GuideDetail(GuideOut):
+    body: str
+    destination: DestinationOut | None = None
+
+
 class SearchHit(BaseModel):
     id: str
     title: str

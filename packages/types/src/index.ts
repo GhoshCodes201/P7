@@ -22,6 +22,11 @@ export interface DestinationDetail extends Destination {
   guides: GuideSummary[];
 }
 
+export interface GuideDetail extends GuideSummary {
+  body: string;
+  destination: Destination | null;
+}
+
 export interface SearchHit {
   id: string;
   title: string;

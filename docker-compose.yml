@@ -7,6 +7,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-p7}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-p7}
       POSTGRES_DB: ${POSTGRES_DB:-p7}
+      POSTGRES_HOST_AUTH_METHOD: ${POSTGRES_HOST_AUTH_METHOD:-scram-sha-256}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -24,7 +25,7 @@ services:
       - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      interval: 3s
       timeout: 3s
       retries: 10
 

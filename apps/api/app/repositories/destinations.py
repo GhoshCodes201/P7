@@ -1,9 +1,9 @@
 from geoalchemy2 import Geometry
-from sqlalchemy import cast, func, select
+from sqlalchemy import cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Destination, Guide
-from app.schemas import DestinationDetail, DestinationOut, GuideOut
+from app.schemas import DestinationDetail, DestinationOut, GuideDetail, GuideOut
 
 
 def _lon_lat():
@@ -21,6 +21,19 @@ def _to_out(row) -> DestinationOut:
         summary=row.summary,
         lat=row.lat,
         lon=row.lon,
+    )
+
+
+def _destination_out(destination: Destination | None) -> DestinationOut | None:
+    if destination is None:
+        return None
+    return DestinationOut(
+        id=destination.id,
+        slug=destination.slug,
+        name=destination.name,
+        kind=destination.kind,
+        state=destination.state,
+        summary=destination.summary,
     )
 
 
@@ -85,4 +98,61 @@ async def get_destination(session: AsyncSession, slug: str) -> DestinationDetail
             )
             for guide in guides
         ],
+    )
+
+
+async def list_guides(
+    session: AsyncSession,
+    limit: int,
+    offset: int,
+    query: str | None = None,
+) -> list[GuideDetail]:
+    statement = (
+        select(Guide, Destination)
+        .outerjoin(Destination, Guide.destination_id == Destination.id)
+        .where(Guide.published_at.is_not(None))
+    )
+    if query:
+        pattern = f"%{query}%"
+        statement = statement.where(
+            or_(
+                Guide.title.ilike(pattern),
+                Guide.body.ilike(pattern),
+                Destination.name.ilike(pattern),
+            )
+        )
+    statement = statement.order_by(Guide.published_at.desc()).limit(limit).offset(offset)
+
+    rows = (await session.execute(statement)).all()
+    return [
+        GuideDetail(
+            id=guide.id,
+            slug=guide.slug,
+            title=guide.title,
+            body=guide.body,
+            published_at=guide.published_at,
+            destination=_destination_out(destination),
+        )
+        for guide, destination in rows
+    ]
+
+
+async def get_guide(session: AsyncSession, slug: str) -> GuideDetail | None:
+    statement = (
+        select(Guide, Destination)
+        .outerjoin(Destination, Guide.destination_id == Destination.id)
+        .where(Guide.slug == slug)
+        .limit(1)
+    )
+    row = (await session.execute(statement)).first()
+    if row is None:
+        return None
+    guide, destination = row
+    return GuideDetail(
+        id=guide.id,
+        slug=guide.slug,
+        title=guide.title,
+        body=guide.body,
+        published_at=guide.published_at,
+        destination=_destination_out(destination),
     )

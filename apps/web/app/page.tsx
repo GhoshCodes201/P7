@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { IndiaMap } from "./components/india-map";
+import { HomeMap } from "./components/home-map";
 
 const primaryLink =
   "inline-flex h-12 items-center justify-center rounded-[var(--radius-control)] bg-accent px-6 text-base font-medium text-accent-contrast transition-opacity duration-150 hover:opacity-90";
@@ -54,7 +54,7 @@ export default function HomePage() {
         </div>
 
         <div className="h-[360px] overflow-hidden rounded-[var(--radius-card)] border border-hairline bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.06)] md:h-[440px]">
-          <IndiaMap />
+          <HomeMap />
         </div>
       </section>
 
