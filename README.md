@@ -4,17 +4,16 @@
 
 An interactive travel-platform project for India — from major cities down to the smallest towns.
 
-**Planned features**
-- Explore India
-- Smart trip planner
-- Travel budget calculator
+**Features**
+- Explore India with search and an interactive map
+- Smart trip planner with draft day-by-day itineraries
+- Travel budget calculator with currency conversion
 - Detailed destination guides
-- Interactive India map with real-time GPS
-- RAG travel assistant with citations
+- Interactive map with GPS
 
-**Planned stack:** Next.js 15 + FastAPI + PostgreSQL/PostGIS/pgvector, MapLibre + OpenStreetMap (see [`plan.txt`](./plan.txt)).
+**Still in progress:** full India-wide data ingest, the RAG travel assistant with citations, route planning, and PWA/offline support. See [`ROADMAP.md`](./ROADMAP.md).
 
-**Status:** Early development. The foundation and initial ingestion/search components are in place; full India data coverage and publication remain in progress. See [`ROADMAP.md`](./ROADMAP.md) for tracked work.
+**Status:** The local MVP runs: Explore, Guides, Budget, and Planner pages backed by the API and a seeded dataset (6 destinations, 3 guides). Full India-wide data coverage and publication remain in progress.
 
 **License:** This repository currently has no `LICENSE` file. Reuse and redistribution permissions have not been specified.
 
@@ -22,7 +21,7 @@ An interactive travel-platform project for India — from major cities down to t
 
 ![P7's current landing-page prototype running locally](docs/screenshots/p7-homepage.png)
 
-The image shows the current frontend prototype only. P7 is early development; the planned itinerary, budget, GPS, and full-coverage features are not represented as completed functionality.
+The image shows the landing page. Explore, Guides, Budget, and Planner are implemented against the API and seed data; full India-wide coverage, RAG, routing, and offline support are still in progress.
 
 ## Repository structure
 
@@ -43,19 +42,31 @@ docs           Data licensing and coverage
 ## Getting started
 
 ```bash
-npm install                     # web + ui dependencies
-make db-up                      # Postgres/PostGIS/pgvector, Redis, Meilisearch
-make migrate                    # apply SQL migrations to an existing volume
-make seed                       # load a few sample destinations and guides
-docker compose up -d api        # API on http://localhost:8000 (docs at /docs)
+make dev                      # DB, migrations, seed, API, then web on :3000
+```
 
-cd apps/api                     # API without Docker
+That starts Postgres/PostGIS/pgvector, Redis, Meilisearch, applies the migrations and seed data, builds/starts the API on http://localhost:8000 (docs at /docs), and runs the web app on http://localhost:3000.
+
+Run `npm install` once for the web/UI dependencies. Checks: `npm run lint`,
+`npm run typecheck`, `npm run build`, and `make test`.
+
+Individual pieces:
+
+```bash
+make db-up                    # start the database/Redis/Meilisearch stack
+make migrate                  # apply SQL migrations to an existing volume
+make seed                     # load a few sample destinations and guides
+docker compose up -d api      # API only
+npm run dev                   # web only
+```
+
+API without Docker:
+
+```bash
+cd apps/api
 python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/uvicorn app.main:app --reload
 ```
-
-Web dev server: `npm run dev` (http://localhost:3000). Checks: `npm run lint`,
-`npm run typecheck`, `npm run build`, and `make test`.
 
 ## Data
 

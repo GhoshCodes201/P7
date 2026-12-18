@@ -6,7 +6,8 @@ QUERY ?= India
 install:
 	npm install
 
-dev: db-up
+dev: migrate seed
+	@docker compose up -d --build api
 	npm run dev
 
 web:
